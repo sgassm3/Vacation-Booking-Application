@@ -31,8 +31,8 @@ public class Division {
     @Column(name = "last_update")
     private Date last_update;
 
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "Country_ID", nullable = false, insertable = false, updatable = false)
+    @ManyToOne
+    @JoinColumn(name = "Country_ID")
     private Country country;
 
     @Column(name = "Country_ID")

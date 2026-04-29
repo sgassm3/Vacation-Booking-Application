@@ -1,7 +1,9 @@
 package com.example.skylerd288.entities;
 
 import jakarta.persistence.*;
+import lombok.AllArgsConstructor;
 import lombok.Getter;
+import lombok.NoArgsConstructor;
 import lombok.Setter;
 import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UpdateTimestamp;
@@ -13,6 +15,8 @@ import java.util.Set;
 @Table(name="countries")
 @Getter
 @Setter
+@NoArgsConstructor
+@AllArgsConstructor
 
 public class Country {
     @Id
@@ -31,8 +35,7 @@ public class Country {
     @Column(name = "last_update")
     private Date last_update;
 
-    @OneToMany
-    @JoinColumn(name="division")
+    @OneToMany(mappedBy = "country", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
     private Set<Division> divisions;
 
 }
