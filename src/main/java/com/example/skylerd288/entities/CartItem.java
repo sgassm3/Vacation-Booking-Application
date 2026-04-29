@@ -22,7 +22,7 @@ public class CartItem {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "cart_item_id")
-    private long ID;
+    private long id;
 
     @CreationTimestamp
     @Column(name = "create_date")

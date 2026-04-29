@@ -7,6 +7,7 @@ import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UpdateTimestamp;
 
 import java.util.Date;
+import java.util.HashSet;
 import java.util.Set;
 
 @Entity
@@ -21,7 +22,7 @@ public class Division {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "division_id")
-    private long ID;
+    private long id;
 
     @CreationTimestamp
     @Column(name = "create_date")
@@ -31,8 +32,11 @@ public class Division {
     @Column(name = "last_update")
     private Date last_update;
 
-    @ManyToOne
-    @JoinColumn(name = "Country_ID")
+    @OneToMany(mappedBy = "division", cascade = CascadeType.ALL)
+    private Set<Customer> customers = new HashSet<>();
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "Country_ID", insertable = false, updatable = false, nullable = false)
     private Country country;
 
     @Column(name = "Country_ID")
@@ -41,11 +45,6 @@ public class Division {
         setCountry_id(country.getID());
         this.country = country;
     }
-
-    @OneToMany(mappedBy = "division", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
-    private Set<Customer> customers;
-
-
 
 
 }

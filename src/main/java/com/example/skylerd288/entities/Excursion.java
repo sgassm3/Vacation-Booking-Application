@@ -20,7 +20,7 @@ public class Excursion {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "excursion_id")
-    private long ID;
+    private long id;
 
     @CreationTimestamp
     @Column(name = "create_date")
@@ -39,11 +39,11 @@ public class Excursion {
     @Column(name = "last_update")
     private Date last_update;
 
-    @ManyToOne
+    @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "vacation_id")
     private Vacation vacation;
 
-    @ManyToMany
+    @ManyToMany(mappedBy = "excursions")
     private Set<CartItem> cartItems;
 
 

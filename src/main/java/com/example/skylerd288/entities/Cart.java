@@ -20,7 +20,7 @@ public class Cart {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "cart_id")
-    private long ID;
+    private long id;
 
     @Column(name = "package_price")
     private BigDecimal package_price;

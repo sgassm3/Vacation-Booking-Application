@@ -18,8 +18,8 @@ import java.util.Set;
 public class Vacation {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    @Column(name = "vacaton_id")
-    private long ID;
+    @Column(name = "vacation_id")
+    private long id;
 
     @CreationTimestamp
     @Column(name = "create_date")
