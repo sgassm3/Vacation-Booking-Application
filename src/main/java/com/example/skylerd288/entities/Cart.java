@@ -47,11 +47,19 @@ public class Cart {
     @JoinColumn(name = "customer_id")
     private Customer customer;
 
-    @OneToMany(mappedBy = "cart", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
+    @OneToMany(mappedBy = "cart", cascade = CascadeType.ALL)
     private Set<CartItem> cartItem = new HashSet<>();
 
-    public void add(CartItem cartItem) {
-        this.cartItem.add(cartItem);
+    public void add(CartItem item) {
+        if(cartItem != null) {
+            if (cartItem == null) {
+                cartItem = new HashSet<>();
+            }
+            cartItem.add(item);
+            item.setCart(this);
+
+        }
+
     }
 
 
