@@ -44,7 +44,10 @@ public class CheckoutServiceImpl implements CheckoutService{
         Customer customer = purchase.getCustomer();
         cart.setCustomer(customer);
 
+        customer.getCarts().add(cart);
+
         cart.setStatus(StatusType.ordered);
+
         customerRepository.save(customer);
 
         return new PurchaseResponse(orderTrackingNumber);
