@@ -20,11 +20,12 @@ public class CheckoutServiceImpl implements CheckoutService{
     private CustomerRepository customerRepository;
 
     //@Autowired
-    public CheckoutServiceImpl(CartRepository cartRepository) {
+    /*public CheckoutServiceImpl(CartRepository cartRepository) {
         this.cartRepository = cartRepository;
-    }
+    } */
     @Autowired
-    public CheckoutServiceImpl(CustomerRepository customerRepository) {
+    public CheckoutServiceImpl(CartRepository cartRepository, CustomerRepository customerRepository) {
+        this.cartRepository = cartRepository;
         this.customerRepository = customerRepository;
     }
 
@@ -41,7 +42,7 @@ public class CheckoutServiceImpl implements CheckoutService{
         cartItems.forEach(item -> cart.add(item));
 
         Customer customer = purchase.getCustomer();
-        customer.add(cart);
+        cart.setCustomer(customer);
 
         cart.setStatus(StatusType.ordered);
         customerRepository.save(customer);
