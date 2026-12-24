@@ -17,6 +17,30 @@ Sedona and Key West. Follow the links in the JSON to explore related resources.
 The local profile uses an in-memory H2 database with fictional customers.
 Stopping the app discards changes.
 
+## Try checkout
+
+Send this JSON to `POST /api/checkout/purchase` with `Content-Type: application/json`.
+The example books Sedona and its guided hike for one traveler using the local data.
+
+```json
+{
+  "customer": { "id": 1 },
+  "cart": { "party_size": 1, "package_price": 550.00 },
+  "cartItems": [
+    { "vacation": { "id": 1 }, "excursions": [{ "id": 1 }] }
+  ]
+}
+```
+
+Checkout requires an existing customer, a positive party size and package price,
+and at least one vacation. Excursions are optional and must belong to the
+selected vacation. The service checks that the submitted price is positive
+but does not calculate the total from catalog prices.
+
+Success returns HTTP 200 with an `orderTrackingNumber`. Change the excursion ID
+to 2 to try an invalid booking. The API returns HTTP 400 with the reason in
+`detail` and saves no order.
+
 ## Run the tests
 
 ```powershell
