@@ -84,6 +84,14 @@ To run only the checkout integration tests, use
 .\mvnw.cmd "-Dtest=CheckoutIntegrationTest" test
 ```
 
+## Continuous integration
+
+The [Java CI workflow](.github/workflows/ci.yml) runs on pushes and pull requests.
+It uses Ubuntu, Temurin JDK 17 and the Maven wrapper to run `verify`, which
+executes the tests and packages the application. Tests use H2, so GitHub
+needs no MySQL credentials. To investigate a failure, open **Actions → Java CI**
+and expand **Run Maven verification** in the failed job.
+
 ## Use an existing MySQL database
 
 The default profile expects a populated `full-stack-ecommerce` schema on
