@@ -41,6 +41,22 @@ Success returns HTTP 200 with an `orderTrackingNumber`. Change the excursion ID
 to 2 to try an invalid booking. The API returns HTTP 400 with the reason in
 `detail` and saves no order.
 
+## Retry a checkout safely
+
+Generate a UUID for each new booking and send it as the optional
+`Idempotency-Key` header. After a timeout, resend the same key and exact JSON
+body, including whitespace and field order. The API returns the original
+tracking number even if two requests arrive together. Without this header,
+each successful request creates an order.
+
+Keys are case-sensitive, shared across customers, and accept 1–128 ASCII
+letters, digits, hyphens or underscores. A changed body with a previously
+successful key returns HTTP 409. A failed checkout leaves the key available.
+
+The database stores hashes of the key and body alongside the tracking number
+in the same transaction as the booking. Keys have no automatic expiration.
+Restarting the local demo clears both orders and keys.
+
 ## Run the tests
 
 ```powershell
@@ -73,4 +89,6 @@ To run only the checkout integration tests, use
 The default profile expects a populated `full-stack-ecommerce` schema on
 `localhost:3306`. Set `DB_USERNAME` and `DB_PASSWORD` in your environment
 before starting the application without the local profile. The MySQL schema
-is not included. Startup leaves existing tables and customer data alone.
+is not included. Run [checkout-requests.sql](src/main/resources/checkout-requests.sql)
+once in that schema before using keyed checkout. The local H2 profile runs
+this script automatically.

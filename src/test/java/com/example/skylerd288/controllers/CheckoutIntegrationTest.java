@@ -10,6 +10,12 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.jdbc.Sql;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
+
+import java.util.concurrent.Callable;
+import java.util.concurrent.CyclicBarrier;
+import java.util.concurrent.Executors;
+import java.util.concurrent.TimeUnit;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -19,16 +25,91 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @ActiveProfiles("local")
 @AutoConfigureMockMvc
 @Sql(statements = {
+        "DELETE FROM checkout_requests",
         "DELETE FROM excursion_cartitem",
         "DELETE FROM cart_items",
         "DELETE FROM carts"
 }, executionPhase = Sql.ExecutionPhase.AFTER_TEST_METHOD)
 class CheckoutIntegrationTest {
     private static final String CHECKOUT = "/api/checkout/purchase";
+    private static final String BOOKING = """
+            {
+              "customer": {"id": 1},
+              "cart": {"party_size": 1, "package_price": 495.00},
+              "cartItems": [{"vacation": {"id": 1}}]
+            }
+            """;
 
     @Autowired private MockMvc mockMvc;
     @Autowired private JdbcTemplate jdbc;
     @Autowired private ObjectMapper objectMapper;
+
+    private MockHttpServletRequestBuilder checkout(String key, String body) {
+        return post(CHECKOUT).header("Idempotency-Key", key)
+                .contentType(MediaType.APPLICATION_JSON).content(body);
+    }
+
+    private String book(String key) throws Exception {
+        return mockMvc.perform(checkout(key, BOOKING))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.orderTrackingNumber").isNotEmpty())
+                .andReturn().getResponse().getContentAsString();
+    }
+
+    @Test
+    void retryReturnsOriginalResponse() throws Exception {
+        String original = book("booking-1");
+        assertEquals(original, book("booking-1"));
+        assertEquals(1, jdbc.queryForObject("SELECT COUNT(*) FROM carts", Integer.class));
+        assertEquals(1, jdbc.queryForObject("SELECT COUNT(*) FROM cart_items", Integer.class));
+    }
+
+    @Test
+    void newKeyAllowsAnotherBooking() throws Exception {
+        book("booking-1");
+        book("Booking-1");
+        assertEquals(2, jdbc.queryForObject("SELECT COUNT(*) FROM carts", Integer.class));
+    }
+
+    @Test
+    void rejectsChangedPurchaseUnderSameKey() throws Exception {
+        book("booking-1");
+        mockMvc.perform(checkout("booking-1", BOOKING.replace("495.00", "990.00")))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.status").value(409));
+        assertEquals(1, jdbc.queryForObject("SELECT COUNT(*) FROM carts", Integer.class));
+    }
+
+    @Test
+    void invalidPurchaseDoesNotConsumeKey() throws Exception {
+        mockMvc.perform(checkout("booking-1", "{}")).andExpect(status().isBadRequest());
+        assertEquals(0, jdbc.queryForObject("SELECT COUNT(*) FROM checkout_requests", Integer.class));
+        book("booking-1");
+    }
+
+    @Test
+    void rejectsInvalidKey() throws Exception {
+        mockMvc.perform(checkout("invalid key", BOOKING)).andExpect(status().isBadRequest());
+        assertEquals(0, jdbc.queryForObject("SELECT COUNT(*) FROM carts", Integer.class));
+    }
+
+    @Test
+    void simultaneousRetriesCreateOneOrder() throws Exception {
+        var workers = Executors.newFixedThreadPool(2);
+        var start = new CyclicBarrier(2);
+        try {
+            Callable<String> request = () -> {
+                start.await(5, TimeUnit.SECONDS);
+                return book("booking-1");
+            };
+            var first = workers.submit(request);
+            var second = workers.submit(request);
+            assertEquals(first.get(10, TimeUnit.SECONDS), second.get(10, TimeUnit.SECONDS));
+            assertEquals(1, jdbc.queryForObject("SELECT COUNT(*) FROM carts", Integer.class));
+        } finally {
+            workers.shutdownNow();
+        }
+    }
 
     @Test
     void savesBookingAndReturnsItsTrackingNumber() throws Exception {
