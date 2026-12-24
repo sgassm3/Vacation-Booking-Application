@@ -1,7 +1,15 @@
 INSERT INTO countries (country_id, country) VALUES (1, 'United States');
 INSERT INTO divisions (division_id, division, country_id) VALUES
     (17, 'Arizona', 1), (11, 'Florida', 1), (23, 'Wyoming', 1),
-    (15, 'Arizona', 1), (13, 'Colorado', 1);
+    (13, 'Colorado', 1);
+
+INSERT INTO customers (customer_first_name, customer_last_name, address, postal_code,
+                       phone, division_id, create_date, last_update) VALUES
+    ('Alex', 'Reed', '10 Example Way, Phoenix', '85001', '602-555-0101', 17, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+    ('Sam', 'Chen', '20 Example Way, Orlando', '32801', '407-555-0102', 11, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+    ('Jo', 'Ellis', '30 Example Way, Casper', '82601', '307-555-0103', 23, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+    ('Mia', 'Lane', '40 Example Way, Mesa', '85201', '480-555-0104', 17, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+    ('Leo', 'Patel', '50 Example Way, Denver', '80202', '303-555-0105', 13, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP);
 
 INSERT INTO vacations (vacation_id, vacation_title, description, travel_fare_price) VALUES
     (1, 'Sedona', 'Explore the red rock trails of northern Arizona.', 495.00),
