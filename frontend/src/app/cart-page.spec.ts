@@ -1,7 +1,8 @@
 ﻿import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
+import { provideRouter, Router } from '@angular/router';
+import { vi } from 'vitest';
 import { CartPage } from './cart-page';
 import { CartService } from './cart.service';
 
@@ -37,6 +38,7 @@ describe('Checkout', () => {
   });
 
   it('submits once and clears the stored cart after confirmation', () => {
+    const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
     page.customerId = 1;
     page.submit(customers);
     page.submit(customers);
@@ -48,6 +50,7 @@ describe('Checkout', () => {
     });
     request.flush({ orderTrackingNumber: 'confirmed' });
     expect(page.trackingNumber()).toBe('confirmed');
+    expect(navigate).toHaveBeenCalledWith(['/bookings', 1, 'confirmed']);
     expect(new CartService().items).toHaveLength(0);
   });
 

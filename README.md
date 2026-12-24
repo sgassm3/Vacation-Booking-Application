@@ -27,6 +27,12 @@ refreshes in the same tab using session storage. Choose a sample customer and
 confirm the booking to save an order and see its tracking number. No payment
 is processed. Customer selection is for local demos and provides no authentication.
 
+Open [Bookings](http://localhost:4200/bookings) and select a demo customer to
+see their orders, newest first. **View itinerary** opens the same receipt
+shown after checkout. It shows the saved order total and current destination
+and excursion names. Refreshing the receipt reads the booking from the API.
+Anyone using the demo can select any customer. Use fictional data only.
+
 If a response is lost, keep the tab open and use **Retry booking**. The cart
 keeps the original request body and key and blocks edits until the outcome is
 known. Closing the tab clears the session. Restarting H2 removes its orders

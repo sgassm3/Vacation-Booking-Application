@@ -3,6 +3,7 @@
   <nav>
     <a href="/vacations#destinations" (click)="reset()">Destinations</a>
     <a href="/vacations#destinations" (click)="reset(true)">♡ Saved ({{ saved.size }})</a>
+    <a routerLink="/bookings">Bookings</a>
     <a routerLink="/cart">Cart ({{ cart.items.length }})</a>
   </nav>
 </header>

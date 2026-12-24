@@ -1,0 +1,74 @@
+﻿<header>
+  <a class="brand" routerLink="/vacations"><img src="mark.svg" width="40" alt="">Roamly</a>
+  <nav><a routerLink="/vacations">Destinations</a><a routerLink="/cart">Cart</a></nav>
+</header>
+<main>
+  @let data = page | async;
+  @if (!data) {
+    <p role="status">Loading bookings…</p>
+  } @else if (data === 'error') {
+    <p role="alert">We couldn’t retrieve your bookings. Please try again.</p>
+    @if (tracking) { <code>{{ tracking }}</code> }
+    <button class="primary" (click)="page = load()">Try again</button>
+  } @else if (tracking) {
+    @if (data.order && data.customer) {
+      @let order = data.order;
+      <small>{{ order.status === 'ordered' ? '✓ Booking confirmed' : 'Booking details' }}</small>
+      <h1>{{ order.status === 'ordered' ? "You're all set." : (order.status | titlecase) }}</h1>
+      <p>{{ data.customer.firstName }} {{ data.customer.lastName }} · {{ order.create_date | date:'mediumDate' }}</p>
+      <article>
+        <small>Tracking number</small>
+        <code>{{ order.orderTrackingNumber }}</code>
+        @let itinerary = data.itinerary | async;
+        @if (itinerary === 'error') {
+          <p role="alert">Itinerary unavailable. Your booking is still on file.</p>
+          <button (click)="page = load()">Retry itinerary</button>
+        } @else if (itinerary === null) {
+          <p role="status">Loading itinerary…</p>
+        } @else {
+          @for (item of itinerary; track $index) {
+            <div class="stop">
+              @let place = places[item.vacation.vacation_title];
+              @if (place) { <img [src]="place[1] + '.svg'" alt=""> }
+              <div>
+                <h2>{{ item.vacation.vacation_title }}</h2>
+                @for (extra of item.excursions; track extra.id) {
+                  <p>{{ extra.excursion_title }}</p>
+                } @empty { <p>No excursions selected</p> }
+              </div>
+            </div>
+          } @empty { <p>No itinerary on file.</p> }
+        }
+        <div class="total">
+          <span>{{ order.party_size }} {{ order.party_size === 1 ? 'traveler' : 'travelers' }}</span>
+          <b>{{ order.package_price | currency }}</b>
+        </div>
+      </article>
+      <a class="primary" [routerLink]="['/bookings', data.customer.id]">View booking history →</a>
+    } @else {
+      <h1>Booking unavailable</h1>
+      <p>No matching order was found for this customer.</p>
+      <a routerLink="/bookings">Browse bookings →</a>
+    }
+  } @else {
+    <small>Trip planner</small>
+    <h1>Booking history</h1>
+    <label for="customer">Demo customer</label>
+    <select id="customer" #picker (change)="choose(picker.value)">
+      <option disabled [selected]="!data.customer">Choose a customer</option>
+      @for (person of data.customers; track person.id) {
+        <option [value]="person.id" [selected]="person.id === data.customer?.id">{{ person.firstName }} {{ person.lastName }}</option>
+      }
+    </select>
+    @if (data.customer) {
+      @for (order of data.orders; track order.orderTrackingNumber) {
+        <article>
+          <div class="total"><small>{{ order.status | titlecase }}</small><b>{{ order.package_price | currency }}</b></div>
+          <p>{{ order.create_date | date:'medium' }} · {{ order.party_size }} {{ order.party_size === 1 ? 'traveler' : 'travelers' }}</p>
+          <code>{{ order.orderTrackingNumber }}</code>
+          <a [routerLink]="['/bookings', data.customer.id, order.orderTrackingNumber]">View itinerary →</a>
+        </article>
+      } @empty { <p role="status">No bookings for this customer yet.</p> }
+    }
+  }
+</main>

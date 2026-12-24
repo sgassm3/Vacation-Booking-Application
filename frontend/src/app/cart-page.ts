@@ -2,7 +2,7 @@
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { Component, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { catchError, map, of } from 'rxjs';
 import { CartService, pricePerTraveler } from './cart.service';
 
@@ -20,6 +20,7 @@ interface Customer {
 })
 export class CartPage {
   private http = inject(HttpClient);
+  private router = inject(Router);
   cart = inject(CartService);
   price = pricePerTraveler;
   customers = this.loadCustomers();
@@ -57,6 +58,7 @@ export class CartPage {
         }
         this.trackingNumber.set(response.orderTrackingNumber);
         this.cart.complete();
+        this.router.navigate(['/bookings', request.customerId, response.orderTrackingNumber]);
       },
       error: (failure: HttpErrorResponse) => {
         this.submitting.set(false);
