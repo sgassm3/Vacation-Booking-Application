@@ -35,8 +35,7 @@ public class Country {
     @Column(name = "last_update")
     private Date last_update;
 
-    @OneToMany
-    @JoinColumn(name="division")
+    @OneToMany(mappedBy = "country")
     private Set<Division> divisions;
 
 }
