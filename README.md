@@ -156,11 +156,24 @@ To run only the checkout integration tests, use
 
 ## Continuous integration
 
-The [Java CI workflow](.github/workflows/ci.yml) runs on pushes and pull requests.
-It uses Ubuntu, Temurin JDK 17 and the Maven wrapper to run `verify`, which
-executes the tests and packages the application. Tests use H2, so GitHub
-needs no MySQL credentials. To investigate a failure, open **Actions → Java CI**
-and expand **Run Maven verification** in the failed job.
+The [Roamly CI workflow](.github/workflows/ci.yml) runs two independent Ubuntu
+jobs on pushes and pull requests. Both must pass for the workflow to succeed.
+
+| Job | Environment | Checks |
+| --- | --- | --- |
+| Spring Boot | Temurin JDK 17 | Maven runs the tests with H2 and packages the application. |
+| Angular | Node.js 24 | npm installs locked dependencies, runs the tests once and builds for production. |
+
+Neither job needs Docker or a running API. To investigate a failure, open
+**Actions → Roamly CI**, select the run and expand the failed step in its job.
+To repeat the Angular checks locally, run these commands from the repository root.
+
+```powershell
+cd frontend
+npm.cmd ci
+npm.cmd test -- --watch=false
+npm.cmd run build -- --configuration production
+```
 
 ## Use an existing MySQL database
 
