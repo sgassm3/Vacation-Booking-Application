@@ -1,8 +1,9 @@
-﻿<header id="home">
+<header id="home">
   <a class="brand" href="/vacations#home" (click)="reset()"><img src="mark.svg" width="40" alt="">Roamly</a>
   <nav>
     <a href="/vacations#destinations" (click)="reset()">Destinations</a>
     <a href="/vacations#destinations" (click)="reset(true)">♡ Saved ({{ saved.size }})</a>
+    <a routerLink="/cart">Cart ({{ cart.items.length }})</a>
   </nav>
 </header>
 <main>
@@ -62,11 +63,12 @@
             <div class="details">
               <small>{{ place?.[0] ?? 'United States' }}</small>
               <div class="heading">
-                <h3>{{ trip.vacation_title }}</h3>
+                <h3><a [routerLink]="['/vacations', trip.id]">{{ trip.vacation_title }}</a></h3>
                 <b>{{ trip.travel_price | currency:'USD':'symbol':'1.0-2' }}</b>
               </div>
               <p>{{ trip.description }}</p>
               <app-excursions [vacationId]="trip.id" />
+              <a class="primary" [routerLink]="['/vacations', trip.id]">Plan this trip →</a>
             </div>
           </article>
         } @empty {

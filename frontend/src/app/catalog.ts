@@ -1,22 +1,17 @@
-﻿import { AsyncPipe, CurrencyPipe } from '@angular/common';
+import { AsyncPipe, CurrencyPipe } from '@angular/common';
 import { Component, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { catchError, of } from 'rxjs';
 import { CatalogService, Vacation } from './catalog.service';
 import { Excursions } from './excursions';
 
-const destinations: Partial<Record<string, [string, string]>> = {
-  Sedona: ['Arizona', 'sedona'],
-  'Key West': ['Florida', 'keys'],
-  'Lake Tahoe': ['California', 'tahoe'],
-  Portland: ['Maine', 'portland'],
-  'Santa Fe': ['New Mexico', 'santafe'],
-  Maui: ['Hawaii', 'maui']
-};
+import { destinations } from './destinations';
+import { RouterLink } from '@angular/router';
+import { CartService } from './cart.service';
 
 @Component({
   selector: 'app-catalog',
-  imports: [AsyncPipe, CurrencyPipe, FormsModule, Excursions],
+  imports: [AsyncPipe, CurrencyPipe, FormsModule, Excursions, RouterLink],
   templateUrl: './catalog.html'
 })
 export class Catalog {
@@ -26,7 +21,8 @@ export class Catalog {
   budget = 0;
   sort = '';
   savedOnly = false;
-  saved = new Set<number>();
+  cart = inject(CartService);
+  saved = this.catalog.saved;
   places = destinations;
 
   load() {

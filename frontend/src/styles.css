@@ -66,3 +66,11 @@ footer { border-top:1px solid #deded5; }
   .grid { grid-template-columns:1fr; }
   section { margin:0 0 36px; }
 }
+
+.primary { display:flex; justify-content:center; width:100%; margin-top:18px; border-radius:12px; padding:14px; background:#0d514d; color:white; font:bold 16px/1.5 Arial,sans-serif; }
+.primary:hover { background:#206761; text-decoration:none; }
+h3 a { font:inherit; }
+@media(max-width:480px) {
+  header:has(nav) { flex-wrap:wrap; gap:10px; }
+  header nav { width:100%; }
+}

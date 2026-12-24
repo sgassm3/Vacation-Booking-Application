@@ -1,0 +1,55 @@
+﻿<header>
+  <a class="brand" routerLink="/vacations"><img src="mark.svg" width="40" alt="">Roamly</a>
+  <a routerLink="/cart">Cart ({{ cart.items.length }})</a>
+</header>
+<main>
+  <a routerLink="/vacations" fragment="destinations">← All destinations</a>
+  @let data = trip | async;
+  @if (!data) {
+    <p role="status">Loading your trip…</p>
+  } @else if (data === 'error') {
+    <p role="alert">We couldn’t load this trip. Return to the catalog to try another destination.</p>
+  } @else {
+    @let vacation = data.vacation;
+    @let place = places[vacation.vacation_title];
+    @let booking = selection(vacation, data.excursions);
+    <div class="layout">
+      <div>
+        <img class="landscape" [src]="(place?.[1] ?? 'tahoe') + '.svg'" alt="">
+        <small>{{ place?.[0] ?? 'United States' }}</small>
+        <h1>{{ vacation.vacation_title }}</h1>
+        <p>{{ vacation.description }}</p>
+        <h2>Optional excursions</h2>
+        @for (excursion of data.excursions; track excursion.id) {
+          <label class="choice">
+            <input type="checkbox" [checked]="selected.has(excursion.id)" (change)="toggle(excursion.id)">
+            <span>{{ excursion.excursion_title }}</span>
+            <span>+{{ excursion.excursion_price | currency }}<sub>per traveler</sub></span>
+          </label>
+        } @empty {
+          <p>No excursions available for this destination.</p>
+        }
+      </div>
+      <aside>
+        <small>Trip summary</small>
+        <div class="row">
+          <strong>Travelers</strong>
+          <div class="counter">
+            <button aria-label="Remove traveler" [disabled]="travelers === 1" (click)="travelers = travelers - 1">−</button>
+            <span>{{ travelers }}</span>
+            <button aria-label="Add traveler" (click)="travelers = travelers + 1">+</button>
+          </div>
+        </div>
+        <p class="note">The same party size applies to every destination in your cart.</p>
+        <div class="row">{{ vacation.vacation_title }} × {{ travelers }} <b>{{ vacation.travel_price * travelers | currency }}</b></div>
+        @for (extra of booking.item.excursions; track extra.id) {
+          <div class="row">{{ extra.excursion_title }} × {{ travelers }} <b>{{ extra.excursion_price * travelers | currency }}</b></div>
+        }
+        <div class="row total" aria-live="polite">Trip total <b>{{ booking.total | currency }}</b></div>
+        <button class="primary" (click)="add(vacation, booking.item.excursions)">
+          {{ existing ? 'Update cart' : 'Add to cart' }} →
+        </button>
+      </aside>
+    </div>
+  }
+</main>

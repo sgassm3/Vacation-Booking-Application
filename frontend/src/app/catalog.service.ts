@@ -1,4 +1,4 @@
-﻿import { HttpClient } from '@angular/common/http';
+import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { map } from 'rxjs';
 
@@ -18,6 +18,12 @@ export interface Excursion {
 @Injectable({ providedIn: 'root' })
 export class CatalogService {
   private http = inject(HttpClient);
+
+  readonly saved = new Set<number>();
+
+  vacation(id: number) {
+    return this.http.get<Vacation>(`/api/vacations/${id}`);
+  }
 
   vacations() {
     return this.http.get<{ _embedded: { vacations: Vacation[] } }>('/api/vacations')

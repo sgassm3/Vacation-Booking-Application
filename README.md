@@ -19,6 +19,12 @@ Open [Roamly](http://localhost:4200/vacations) to search six sample destinations
 filter by base fare per traveler, sort prices and expand excursions. The heart
 button saves trips until you reload the page. The budget excludes excursions.
 Existing MySQL volumes retain their original catalog.
+
+Choose **Plan this trip** to set the number of travelers and select optional
+excursions. The cart shares one party size across destinations, matching the
+checkout API. Editing a trip replaces its previous selections. This preview
+stays in memory until refresh and does not submit an order.
+
 See the [frontend guide](frontend/README.md)
 for tests, builds and connecting to the Docker API.
 
