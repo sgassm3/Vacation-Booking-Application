@@ -4,7 +4,35 @@ This Spring Boot backend exposes a vacation catalog and accepts booking requests
 Spring Data REST serves the catalog as JSON. A separate checkout controller handles
 orders at `POST /api/checkout/purchase`.
 
-## Run locally
+## Run with Docker Compose and MySQL
+
+Start Docker Desktop in Linux container mode. In PowerShell at the repository
+root, generate a local password once and start both services.
+
+```powershell
+if (!(Test-Path .env)) {
+    "MYSQL_PASSWORD=$([guid]::NewGuid().ToString('N'))" | Set-Content .env -Encoding ascii
+}
+docker compose up --build -d
+docker compose ps
+```
+
+If you already have a `.env`, add `MYSQL_PASSWORD` to it before starting.
+Keep this ignored file for future runs. Changing it alone won't update the
+password in an existing database.
+
+The image build runs Maven verification with Java 17. MySQL 8.4 creates the
+schema and loads sample data on the first start of an empty volume. The API
+waits for MySQL, then validates its table mappings. Open the
+[Docker catalog](http://127.0.0.1:8081/api/vacations) once Spring has started.
+Use `docker compose logs api` to check startup. MySQL is accessible inside
+the Compose network without taking over port 3306 on your machine.
+
+Run `docker compose down` to remove the containers and keep bookings in the
+`mysql-data` volume. Run `docker compose up -d` to start again. Changes to
+initialization scripts require a separate migration for existing databases.
+
+## Run locally with H2
 
 Use JDK 17 or 21. From the project directory in PowerShell, run
 
@@ -97,6 +125,6 @@ and expand **Run Maven verification** in the failed job.
 The default profile expects a populated `full-stack-ecommerce` schema on
 `localhost:3306`. Set `DB_USERNAME` and `DB_PASSWORD` in your environment
 before starting the application without the local profile. The MySQL schema
-is not included. Run [checkout-requests.sql](src/main/resources/checkout-requests.sql)
+must match [the booking tables](docker/schema.sql). Run [checkout-requests.sql](src/main/resources/checkout-requests.sql)
 once in that schema before using keyed checkout. The local H2 profile runs
 this script automatically.
