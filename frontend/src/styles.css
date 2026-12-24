@@ -1,0 +1,31 @@
+﻿* { box-sizing: border-box; }
+body {
+  margin: 0 auto;
+  width: min(1100px, 90%);
+  background: #faf7ef;
+  color: #103f40;
+  font: 16px/1.5 Arial, sans-serif;
+  padding-bottom: 60px;
+}
+.intro { margin: clamp(32px, 5vw, 65px) 0 36px; }
+small { color: #a64024; font-size: 12px; text-transform: uppercase; letter-spacing: 2px; font-weight: bold; }
+h1, h2 { font: normal clamp(46px, 7vw, 82px)/1.1 Georgia, serif; letter-spacing: -.045em; margin: 8px 0; }
+h2 { font-size: clamp(32px, 4vw, 44px); margin: 0; }
+p { margin: 10px 0; color: #465e5c; }
+section { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 375px), 1fr)); gap: 26px; align-items: start; }
+article { background: #fffef9; border-radius: 20px; overflow: hidden; border: 1px solid #e0dfd4; }
+article img { display: block; width: 100%; }
+.details { padding: clamp(18px, 3vw, 30px); }
+.heading, .extra, button { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.price { text-align: right; font-size: 23px; font-weight: bold; line-height: 1.2; }
+.price span { display: block; font-size: 12px; font-weight: normal; }
+button {
+  background: #104e4e; color: white; cursor: pointer;
+  border: 0; padding: 12px 18px; border-radius: 10px;
+  font: bold 15px/1.4 Arial, sans-serif; margin-top: 24px;
+}
+app-excursions button { width: 100%; }
+button span { font: 24px/1 Arial, sans-serif; }
+button:hover { background: #176564; }
+button:focus-visible { outline: 3px solid #bd502f; outline-offset: 3px; }
+.extra { margin: 18px 0 0; }

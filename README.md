@@ -4,6 +4,21 @@ This Spring Boot backend exposes a vacation catalog and accepts booking requests
 Spring Data REST serves the catalog as JSON. A separate checkout controller handles
 orders at `POST /api/checkout/purchase`.
 
+## Browse vacations in Angular
+
+Start the H2 backend below, then open a second PowerShell terminal at the
+repository root. With Node.js 24 installed, run
+
+```powershell
+cd frontend
+npm.cmd ci
+npm.cmd start
+```
+
+Open [Roamly](http://localhost:4200/vacations) to browse vacation prices and
+expand each destination's excursions. See the [frontend guide](frontend/README.md)
+for tests, builds and connecting to the Docker API.
+
 ## Run with Docker Compose and MySQL
 
 Start Docker Desktop in Linux container mode. In PowerShell at the repository

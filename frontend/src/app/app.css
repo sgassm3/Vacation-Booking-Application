@@ -1,0 +1,4 @@
+﻿header, strong { display: flex; align-items: center; }
+header { justify-content: space-between; padding: 22px 0; border-bottom: 1px solid #ccd6ca; }
+strong { gap: 9px; font: bold 30px Georgia, serif; letter-spacing: -1.5px; }
+span { font-size: 13px; }

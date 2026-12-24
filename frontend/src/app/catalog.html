@@ -1,0 +1,33 @@
+﻿<div class="intro">
+  <small>Destination guide</small>
+  <h1>Where to next?</h1>
+  <p>Explore our escapes and choose an excursion to go with your trip.</p>
+</div>
+@let trips = vacations | async;
+@if (trips === null) {
+  <p role="status">Loading destinations…</p>
+} @else if (trips === 'error') {
+  <p role="alert">We couldn’t load the vacation catalog.</p>
+  <button (click)="vacations = load()">Try again ↻</button>
+} @else {
+  <section aria-label="Vacations">
+    @for (trip of trips; track trip.id) {
+      <article>
+        @switch (trip.vacation_title) {
+          @case ('Sedona') { <img src="sedona.svg" alt=""> }
+          @case ('Key West') { <img src="keys.svg" alt=""> }
+        }
+        <div class="details">
+          <div class="heading">
+            <h2>{{ trip.vacation_title }}</h2>
+            <div class="price">{{ trip.travel_price | currency:'USD':'symbol':'1.0-2' }}<span>per traveler</span></div>
+          </div>
+          <p>{{ trip.description }}</p>
+          <app-excursions [vacationId]="trip.id" />
+        </div>
+      </article>
+    } @empty {
+      <p>No vacations available right now.</p>
+    }
+  </section>
+}
