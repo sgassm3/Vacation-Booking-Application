@@ -48,6 +48,14 @@ to 2 to try an invalid booking. The API returns HTTP 400 with the reason in
 ```
 
 The Spring context test uses the local profile and loads the sample SQL.
+The checkout unit tests use JUnit and Mockito to check order creation and
+validation without starting Spring or connecting to a database.
+
+To run only the checkout unit tests, use
+
+```powershell
+.\mvnw.cmd "-Dtest=CheckoutServiceImplTest" test
+```
 
 ## Use an existing MySQL database
 
