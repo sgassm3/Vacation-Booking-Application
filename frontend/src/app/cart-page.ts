@@ -1,53 +1,72 @@
-﻿import { CurrencyPipe } from '@angular/common';
-import { Component, inject } from '@angular/core';
+﻿import { AsyncPipe, CurrencyPipe } from '@angular/common';
+import { HttpClient, HttpErrorResponse } from '@angular/common/http';
+import { Component, inject, signal } from '@angular/core';
+import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
+import { catchError, map, of } from 'rxjs';
 import { CartService, pricePerTraveler } from './cart.service';
+
+interface Customer {
+  id: number;
+  firstName: string;
+  lastName: string;
+}
 
 @Component({
   selector: 'app-cart',
-  imports: [RouterLink, CurrencyPipe],
-  template: `
-    <header>
-      <a class="brand" routerLink="/vacations"><img src="mark.svg" width="40" alt="">Roamly</a>
-      <a routerLink="/vacations" fragment="destinations">Browse trips →</a>
-    </header>
-    <main>
-      <small>Trip planner</small>
-      <h1>Your cart</h1>
-      @if (cart.items.length) {
-        <p>{{ cart.travelers }} {{ cart.travelers === 1 ? 'traveler' : 'travelers' }} · All prices in USD</p>
-        @for (item of cart.items; track item.vacation.id) {
-          <article>
-            <div><h2>{{ item.vacation.vacation_title }}</h2>
-              <b>{{ price(item) * cart.travelers / 100 | currency }}</b>
-            </div>
-            @for (extra of item.excursions; track extra.id) { <p>{{ extra.excursion_title }}</p> }
-            <nav>
-              <a [routerLink]="['/vacations', item.vacation.id]">Edit trip</a>
-              <button (click)="cart.remove(item.vacation.id)">Remove</button>
-            </nav>
-          </article>
-        }
-        <div aria-live="polite">Cart total <b>{{ cart.total | currency }}</b></div>
-        <p>Trips are held in this page until you refresh. No booking has been placed.</p>
-      } @else {
-        <p>Your cart is empty.</p>
-        <a class="primary" routerLink="/vacations" fragment="destinations">Choose a destination →</a>
-      }
-    </main>
-  `,
-  styles: `
-    main { max-width: 690px; margin: 5vh auto; }
-    h1 { font-size: 54px; }
-    h2 { font-size: 30px; }
-    article { padding: 22px; margin: 18px 0; }
-    div { display: flex; align-items: center; justify-content: space-between; font-size: 20px; }
-    nav { border-top: 1px solid #deded5; padding-top: 12px; margin-top: 16px; }
-    button { color: #994326; }
-    p { color: #526862; }
-  `
+  imports: [RouterLink, CurrencyPipe, AsyncPipe, FormsModule],
+  templateUrl: './cart-page.html',
+  styleUrl: './cart-page.css'
 })
 export class CartPage {
+  private http = inject(HttpClient);
   cart = inject(CartService);
   price = pricePerTraveler;
+  customers = this.loadCustomers();
+  customerId = this.cart.pending?.customerId ?? 0;
+  submitting = signal(false);
+  error = signal('');
+  trackingNumber = signal('');
+
+  loadCustomers() {
+    return this.http.get<{ _embedded: { customers: Customer[] } }>('/api/customers').pipe(
+      map(response => response._embedded.customers),
+      catchError(() => of('error' as const))
+    );
+  }
+
+  submit(customers: Customer[]) {
+    if (this.submitting() || !this.cart.items.length) return;
+    if (!this.cart.pending && !customers.some(customer => customer.id === this.customerId)) {
+      this.error.set('Choose a customer before booking.');
+      return;
+    }
+
+    const request = this.cart.beginCheckout(this.customerId);
+    this.error.set('');
+    this.submitting.set(true);
+    this.http.post<{ orderTrackingNumber: string }>('/api/checkout/purchase', request.body, {
+      headers: { 'Content-Type': 'application/json', 'Idempotency-Key': request.key },
+      timeout: 15000
+    }).subscribe({
+      next: response => {
+        this.submitting.set(false);
+        if (!response?.orderTrackingNumber) {
+          this.error.set('No tracking number received. Retry to check the booking.');
+          return;
+        }
+        this.trackingNumber.set(response.orderTrackingNumber);
+        this.cart.complete();
+      },
+      error: (failure: HttpErrorResponse) => {
+        this.submitting.set(false);
+        if (failure.status === 400 || failure.status === 409) {
+          this.cart.rejected();
+          this.error.set(failure.error?.detail || 'Review your selection and try again.');
+        } else {
+          this.error.set('We couldn’t confirm the booking. Retry to check it safely.');
+        }
+      }
+    });
+  }
 }

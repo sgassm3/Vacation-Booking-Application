@@ -22,8 +22,15 @@ Existing MySQL volumes retain their original catalog.
 
 Choose **Plan this trip** to set the number of travelers and select optional
 excursions. The cart shares one party size across destinations, matching the
-checkout API. Editing a trip replaces its previous selections. This preview
-stays in memory until refresh and does not submit an order.
+checkout API. Editing a trip replaces its previous selections. The cart survives
+refreshes in the same tab using session storage. Choose a sample customer and
+confirm the booking to save an order and see its tracking number. No payment
+is processed. Customer selection is for local demos and provides no authentication.
+
+If a response is lost, keep the tab open and use **Retry booking**. The cart
+keeps the original request body and key and blocks edits until the outcome is
+known. Closing the tab clears the session. Restarting H2 removes its orders
+and retry records.
 
 See the [frontend guide](frontend/README.md)
 for tests, builds and connecting to the Docker API.

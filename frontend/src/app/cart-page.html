@@ -1,0 +1,66 @@
+﻿<header>
+  <a class="brand" routerLink="/vacations"><img src="mark.svg" width="40" alt="">Roamly</a>
+  <a routerLink="/vacations" fragment="destinations">Browse trips →</a>
+</header>
+<main>
+  @if (trackingNumber()) {
+    <article role="status">
+      <small>Booking confirmed</small>
+      <h1>You're all set.</h1>
+      <p>Keep this tracking number for your records.</p>
+      <code>{{ trackingNumber() }}</code>
+      <a class="primary" routerLink="/vacations">Back to destinations →</a>
+    </article>
+  } @else if (cart.items.length) {
+    <small>Trip planner</small>
+    <h1>Your cart</h1>
+    <p>{{ cart.travelers }} {{ cart.travelers === 1 ? 'traveler' : 'travelers' }} · All prices in USD</p>
+    @for (item of cart.items; track item.vacation.id) {
+      <article>
+        <div><h2>{{ item.vacation.vacation_title }}</h2>
+          <b>{{ price(item) * cart.travelers / 100 | currency }}</b>
+        </div>
+        @for (extra of item.excursions; track extra.id) { <p>{{ extra.excursion_title }}</p> }
+        @if (!cart.pending) {
+          <nav>
+            <a [routerLink]="['/vacations', item.vacation.id]">Edit trip</a>
+            <button (click)="cart.remove(item.vacation.id)">Remove</button>
+          </nav>
+        }
+      </article>
+    }
+    <div aria-live="polite">Cart total <b>{{ cart.total | currency }}</b></div>
+    <article>
+      <h2>Checkout</h2>
+      <p>This is a demo booking. No payment will be taken.</p>
+      @let people = customers | async;
+      @if (cart.pending) {
+        <p role="status">Booking for customer #{{ cart.pending.customerId }} is awaiting confirmation.</p>
+        <button class="primary" [disabled]="submitting()" (click)="submit([])">
+          {{ submitting() ? 'Booking…' : 'Retry booking' }}
+        </button>
+      } @else if (people === null) {
+        <p role="status">Loading customers…</p>
+      } @else if (people === 'error' || !people.length) {
+        <p role="alert">No customers available. Check the connection and try again.</p>
+        <button class="primary" (click)="customers = loadCustomers()">Reload customers</button>
+      } @else {
+        <label for="customer">Customer</label>
+        <select id="customer" required [(ngModel)]="customerId" (ngModelChange)="error.set('')">
+          <option [ngValue]="0" disabled>Choose a customer</option>
+          @for (person of people; track person.id) {
+            <option [ngValue]="person.id">{{ person.firstName }} {{ person.lastName }}</option>
+          }
+        </select>
+        <button class="primary" [disabled]="!customerId || submitting()" (click)="submit(people)">
+          Confirm booking · {{ cart.total | currency }}
+        </button>
+      }
+      @if (error()) { <p role="alert">{{ error() }}</p> }
+    </article>
+  } @else {
+    <h1>Your cart</h1>
+    <p>Your cart is empty.</p>
+    <a class="primary" routerLink="/vacations" fragment="destinations">Choose a destination →</a>
+  }
+</main>

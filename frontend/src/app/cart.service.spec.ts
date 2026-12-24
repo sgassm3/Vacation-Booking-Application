@@ -1,6 +1,7 @@
 ﻿import { CartService, pricePerTraveler } from './cart.service';
 
 describe('Trip cart', () => {
+  beforeEach(() => sessionStorage.clear());
   const sedona = {
     vacation: { id: 1, vacation_title: 'Sedona', travel_price: 495, description: '' },
     excursions: [{ id: 1, excursion_title: 'Guided canyon hike', excursion_price: 55 }]

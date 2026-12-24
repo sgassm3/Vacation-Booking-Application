@@ -46,9 +46,13 @@
           <div class="row">{{ extra.excursion_title }} × {{ travelers }} <b>{{ extra.excursion_price * travelers | currency }}</b></div>
         }
         <div class="row total" aria-live="polite">Trip total <b>{{ booking.total | currency }}</b></div>
-        <button class="primary" (click)="add(vacation, booking.item.excursions)">
-          {{ existing ? 'Update cart' : 'Add to cart' }} →
-        </button>
+        @if (cart.pending) {
+          <a class="primary" routerLink="/cart">Finish pending booking →</a>
+        } @else {
+          <button class="primary" (click)="add(vacation, booking.item.excursions)">
+            {{ existing ? 'Update cart' : 'Add to cart' }} →
+          </button>
+        }
       </aside>
     </div>
   }
