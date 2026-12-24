@@ -15,8 +15,11 @@ npm.cmd ci
 npm.cmd start
 ```
 
-Open [Roamly](http://localhost:4200/vacations) to browse vacation prices and
-expand each destination's excursions. See the [frontend guide](frontend/README.md)
+Open [Roamly](http://localhost:4200/vacations) to search six sample destinations,
+filter by base fare per traveler, sort prices and expand excursions. The heart
+button saves trips until you reload the page. The budget excludes excursions.
+Existing MySQL volumes retain their original catalog.
+See the [frontend guide](frontend/README.md)
 for tests, builds and connecting to the Docker API.
 
 ## Run with Docker Compose and MySQL

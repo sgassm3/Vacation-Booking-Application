@@ -1,33 +1,79 @@
-﻿<div class="intro">
-  <small>Destination guide</small>
-  <h1>Where to next?</h1>
-  <p>Explore our escapes and choose an excursion to go with your trip.</p>
-</div>
-@let trips = vacations | async;
-@if (trips === null) {
-  <p role="status">Loading destinations…</p>
-} @else if (trips === 'error') {
-  <p role="alert">We couldn’t load the vacation catalog.</p>
-  <button (click)="vacations = load()">Try again ↻</button>
-} @else {
-  <section aria-label="Vacations">
-    @for (trip of trips; track trip.id) {
-      <article>
-        @switch (trip.vacation_title) {
-          @case ('Sedona') { <img src="sedona.svg" alt=""> }
-          @case ('Key West') { <img src="keys.svg" alt=""> }
-        }
-        <div class="details">
-          <div class="heading">
-            <h2>{{ trip.vacation_title }}</h2>
-            <div class="price">{{ trip.travel_price | currency:'USD':'symbol':'1.0-2' }}<span>per traveler</span></div>
-          </div>
-          <p>{{ trip.description }}</p>
-          <app-excursions [vacationId]="trip.id" />
+﻿<header id="home">
+  <a class="brand" href="/vacations#home" (click)="reset()"><img src="mark.svg" width="40" alt="">Roamly</a>
+  <nav>
+    <a href="/vacations#destinations" (click)="reset()">Destinations</a>
+    <a href="/vacations#destinations" (click)="reset(true)">♡ Saved ({{ saved.size }})</a>
+  </nav>
+</header>
+<main>
+  <div class="hero">
+    <div class="intro">
+      <small>Explore the United States</small>
+      <h1>Where to <em>next?</em></h1>
+      <p>From desert trails to island sails, find your next escape.</p>
+    </div>
+    <form (ngSubmit)="savedOnly = false; list.scrollIntoView()" role="search">
+      <label>Destination
+        <input type="search" name="search" [(ngModel)]="query" (ngModelChange)="savedOnly = false" placeholder="City, state or keyword">
+      </label>
+      <label>Budget per traveler
+        <select name="budget" [(ngModel)]="budget" (ngModelChange)="savedOnly = false">
+          <option [ngValue]="0">Any price</option>
+          @for (amount of [400, 500, 600, 700]; track amount) {
+            <option [ngValue]="amount">Up to ${{ amount }}</option>
+          }
+        </select>
+      </label>
+      <button type="submit"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>Search</button>
+    </form>
+  </div>
+  <section #list id="destinations" aria-labelledby="list-title">
+    @let trips = vacations | async;
+    @if (trips === null) {
+      <p role="status">Loading destinations…</p>
+    } @else if (trips === 'error') {
+      <p role="alert">We couldn’t load the vacation catalog.</p>
+      <button (click)="vacations = load()">Try again ↻</button>
+    } @else {
+      @let matches = results(trips);
+      <div class="toolbar">
+        <div>
+          <h2 id="list-title">{{ savedOnly ? 'Saved trips' : 'Destinations' }}</h2>
+          <span aria-live="polite">{{ matches.length }} {{ matches.length === 1 ? 'trip' : 'trips' }} · Prices per traveler</span>
         </div>
-      </article>
-    } @empty {
-      <p>No vacations available right now.</p>
+        <select aria-label="Sort trips" [(ngModel)]="sort">
+          <option value="">Featured</option>
+          <option value="low">Price: low to high</option>
+          <option value="high">Price: high to low</option>
+        </select>
+      </div>
+      @if (query || budget || savedOnly) {
+        <button class="reset" (click)="reset()">Show all destinations ×</button>
+      }
+      <div class="grid">
+        @for (trip of matches; track trip.id) {
+          @let place = places[trip.vacation_title];
+          <article>
+            <img [src]="(place?.[1] ?? 'tahoe') + '.svg'" alt="">
+            <button class="save" [attr.aria-pressed]="saved.has(trip.id)"
+              [attr.aria-label]="'Save ' + trip.vacation_title" (click)="toggleSaved(trip.id)">
+              {{ saved.has(trip.id) ? '♥' : '♡' }}
+            </button>
+            <div class="details">
+              <small>{{ place?.[0] ?? 'United States' }}</small>
+              <div class="heading">
+                <h3>{{ trip.vacation_title }}</h3>
+                <b>{{ trip.travel_price | currency:'USD':'symbol':'1.0-2' }}</b>
+              </div>
+              <p>{{ trip.description }}</p>
+              <app-excursions [vacationId]="trip.id" />
+            </div>
+          </article>
+        } @empty {
+          <p role="status">{{ savedOnly ? 'Save a destination using its heart to see it here.' : 'No trips match. Try another destination or budget.' }}</p>
+        }
+      </div>
     }
   </section>
-}
+</main>
+<footer>Roamly <a href="/vacations#home">Back to top ↑</a></footer>

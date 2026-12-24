@@ -3,6 +3,7 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
 import { App } from './app';
+import { Catalog } from './catalog';
 import { routes } from './app.routes';
 
 describe('Vacation catalog', () => {
@@ -11,6 +12,37 @@ describe('Vacation catalog', () => {
       imports: [App],
       providers: [provideRouter(routes), provideHttpClient(), provideHttpClientTesting()]
     });
+  });
+
+  const trips = [
+    { id: 1, vacation_title: 'Sedona', travel_price: 495, description: 'Red rock trails' },
+    { id: 2, vacation_title: 'Portland', travel_price: 445, description: 'Lighthouse trail' }
+  ];
+
+  it('combines state search and the per-traveler budget', () => {
+    const catalog = TestBed.createComponent(Catalog).componentInstance;
+    catalog.query = ' MAINE ';
+    catalog.budget = 445;
+    expect(catalog.results(trips)).toEqual([trips[1]]);
+    catalog.budget = 400;
+    expect(catalog.results(trips)).toEqual([]);
+  });
+
+  it('sorts by price without changing the featured order', () => {
+    const catalog = TestBed.createComponent(Catalog).componentInstance;
+    catalog.sort = 'low';
+    expect(catalog.results(trips).map(trip => trip.id)).toEqual([2, 1]);
+    catalog.reset();
+    expect(catalog.results(trips).map(trip => trip.id)).toEqual([1, 2]);
+  });
+
+  it('filters saved destinations and removes them when unselected', () => {
+    const catalog = TestBed.createComponent(Catalog).componentInstance;
+    catalog.toggleSaved(1);
+    catalog.reset(true);
+    expect(catalog.results(trips)).toEqual([trips[0]]);
+    catalog.toggleSaved(1);
+    expect(catalog.results(trips)).toEqual([]);
   });
 
   it('opens the catalog and loads excursions on demand', async () => {
@@ -27,7 +59,7 @@ describe('Vacation catalog', () => {
     expect(page.textContent).toContain('Sedona');
     expect(page.textContent).toContain('$495');
     http.expectNone('/api/vacations/1/excursions');
-    page.querySelector('button')!.click();
+    page.querySelector<HTMLButtonElement>('app-excursions button')!.click();
     fixture.detectChanges();
     http.expectOne('/api/vacations/1/excursions').flush({
       _embedded: { excursions: [{ id: 2, excursion_title: 'Hike', excursion_price: 55 }] }

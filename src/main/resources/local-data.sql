@@ -13,6 +13,12 @@ INSERT INTO customers (customer_first_name, customer_last_name, address, postal_
 
 INSERT INTO vacations (vacation_id, vacation_title, description, travel_fare_price) VALUES
     (1, 'Sedona', 'Explore the red rock trails of northern Arizona.', 495.00),
-    (2, 'Key West', 'Spend a weekend in the Florida Keys.', 695.00);
+    (2, 'Key West', 'Sail past the coral reefs of the Florida Keys.', 695.00),
+    (3, 'Lake Tahoe', 'Paddle the clear coves of the Sierra Nevada.', 595.00),
+    (4, 'Portland', 'Follow the lighthouse trail along the Maine coast.', 445.00),
+    (5, 'Santa Fe', 'Discover adobe courtyards and local galleries in New Mexico.', 395.00),
+    (6, 'Maui', 'Watch the sunrise over the volcanic peaks of Hawaii.', 895.00);
 INSERT INTO excursions (vacation_id, excursion_title, excursion_price) VALUES
-    (1, 'Guided canyon hike', 55.00), (2, 'Sunset sail', 85.00);
+    (1, 'Guided canyon hike', 55.00), (2, 'Sunset sail', 85.00),
+    (3, 'Emerald Bay kayak tour', 65.00), (4, 'Casco Bay harbor cruise', 45.00),
+    (5, 'Canyon Road art walk', 35.00), (6, 'Haleakala sunrise tour', 95.00);
