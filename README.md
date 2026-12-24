@@ -57,6 +57,17 @@ To run only the checkout unit tests, use
 .\mvnw.cmd "-Dtest=CheckoutServiceImplTest" test
 ```
 
+The checkout integration tests send JSON through Spring MVC using MockMvc.
+They check the HTTP response and query a separate in-memory H2 database
+to verify saved bookings and confirm rejected requests leave no order rows.
+No running server or MySQL instance is required.
+
+To run only the checkout integration tests, use
+
+```powershell
+.\mvnw.cmd "-Dtest=CheckoutIntegrationTest" test
+```
+
 ## Use an existing MySQL database
 
 The default profile expects a populated `full-stack-ecommerce` schema on
