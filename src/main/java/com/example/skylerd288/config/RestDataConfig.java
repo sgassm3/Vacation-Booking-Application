@@ -4,12 +4,12 @@ import com.example.skylerd288.entities.*;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.data.rest.core.config.RepositoryRestConfiguration;
 import org.springframework.data.rest.webmvc.config.RepositoryRestConfigurer;
+import org.springframework.http.HttpMethod;
 import org.springframework.web.servlet.config.annotation.CorsRegistry;
 
 /**
  * <h1>RestDataConfig</h1>
  * per course instructions include this code to configure the rest api end-points exposed for the project
- * TODO restrict non-used rest api end points
  * <p>
  *
  * @author WGU Course Materials
@@ -41,8 +41,14 @@ public class RestDataConfig implements RepositoryRestConfigurer {
         config.exposeIdsFor(Vacation.class);
         config.setDefaultPageSize(Integer.MAX_VALUE);
         config.setMaxPageSize(Integer.MAX_VALUE);
-
-
+        // Catalog prices and orders cannot be edited through repository endpoints.
+        HttpMethod[] writes = {HttpMethod.POST, HttpMethod.PUT, HttpMethod.PATCH, HttpMethod.DELETE};
+        for (Class<?> type : new Class<?>[]{Vacation.class, Excursion.class, Cart.class, CartItem.class}) {
+            config.getExposureConfiguration().forDomainType(type)
+                    .withCollectionExposure((metadata, methods) -> methods.disable(writes))
+                    .withItemExposure((metadata, methods) -> methods.disable(writes))
+                    .withAssociationExposure((metadata, methods) -> methods.disable(writes));
+        }
     }
 }
 

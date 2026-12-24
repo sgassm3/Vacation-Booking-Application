@@ -62,8 +62,13 @@ The example books Sedona and its guided hike for one traveler using the local da
 
 Checkout requires an existing customer, a positive party size and package price,
 and at least one vacation. Excursions are optional and must belong to the
-selected vacation. The service checks that the submitted price is positive
-but does not calculate the total from catalog prices.
+selected vacation. Checkout adds the catalog prices of all vacations and selected
+excursions, then multiplies by the party size. For example, two travelers
+booking Sedona and the guided hike pay 2 × ($495 + $55) = $1,100.
+The submitted `package_price` must match this total. A mismatch returns HTTP
+400 and saves no order. Refresh the catalog and confirm the updated price
+before submitting again. The vacation, excursion, cart and cart item
+repository endpoints are read-only. Create orders through checkout.
 
 Success returns HTTP 200 with an `orderTrackingNumber`. Change the excursion ID
 to 2 to try an invalid booking. The API returns HTTP 400 with the reason in

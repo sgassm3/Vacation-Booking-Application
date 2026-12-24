@@ -18,6 +18,7 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
@@ -140,6 +141,46 @@ class CheckoutIntegrationTest {
                 """, Integer.class, trackingNumber));
         assertEquals("Alex", jdbc.queryForObject(
                 "SELECT customer_first_name FROM customers WHERE customer_id = 1", String.class));
+    }
+
+    @Test
+    void rejectsClientSuppliedVacationPrice() throws Exception {
+        assertRejected("""
+                {
+                  "customer": {"id": 1},
+                  "cart": {"party_size": 1, "package_price": 1.00},
+                  "cartItems": [{"vacation": {"id": 1, "travel_price": 1.00}}]
+                }
+                """, "Package price does not match the current total.");
+    }
+
+    @Test
+    void chargesEachTravelerForBothVacationsAndTheHike() throws Exception {
+        // Two travelers at $495 + $55 + $695 each.
+        String purchase = """
+                {
+                  "customer": {"id": 1},
+                  "cart": {"party_size": 2, "package_price": 2490},
+                  "cartItems": [
+                    {"vacation": {"id": 1}, "excursions": [{"id": 1}]},
+                    {"vacation": {"id": 2}}
+                  ]
+                }
+                """;
+        mockMvc.perform(checkout("two-travelers", purchase)).andExpect(status().isOk());
+        assertEquals(1, jdbc.queryForObject(
+                "SELECT COUNT(*) FROM carts WHERE package_price = 2490.00", Integer.class));
+        assertEquals(2, jdbc.queryForObject("SELECT COUNT(*) FROM cart_items", Integer.class));
+    }
+
+    @Test
+    void blocksDirectPriceEditsAndOrderCreation() throws Exception {
+        mockMvc.perform(patch("/api/vacations/1").contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"travel_price\": 1}"))
+                .andExpect(status().isMethodNotAllowed());
+        mockMvc.perform(post("/api/carts").contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"package_price\": 1}"))
+                .andExpect(status().isMethodNotAllowed());
     }
 
     @Test

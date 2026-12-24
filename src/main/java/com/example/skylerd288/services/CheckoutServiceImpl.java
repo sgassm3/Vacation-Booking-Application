@@ -14,6 +14,7 @@ import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
+import java.math.BigDecimal;
 import java.util.HashSet;
 import java.util.UUID;
 
@@ -52,15 +53,37 @@ public class CheckoutServiceImpl implements CheckoutService {
         Cart order = new Cart();
         order.setCustomer(customer);
         order.setParty_size(request.getParty_size());
-        order.setPackage_price(request.getPackage_price());
         for (CartItem item : purchase.getCartItems()) {
             order.add(buildCartItem(item));
         }
 
+        BigDecimal total = calculateTotal(order);
+        if (total.compareTo(request.getPackage_price()) != 0) {
+            throw new InvalidPurchaseException("Package price does not match the current total.");
+        }
+        order.setPackage_price(total);
         order.setStatus(StatusType.ordered);
         order.setOrderTrackingNumber(UUID.randomUUID().toString());
         cartRepository.save(order);
         return new PurchaseResponse(order.getOrderTrackingNumber());
+    }
+
+    private BigDecimal calculateTotal(Cart order) {
+        BigDecimal perTraveler = BigDecimal.ZERO;
+        for (CartItem item : order.getCartItem()) {
+            perTraveler = perTraveler.add(catalogPrice(item.getVacation().getTravel_price()));
+            for (Excursion excursion : item.getExcursions()) {
+                perTraveler = perTraveler.add(catalogPrice(excursion.getExcursion_price()));
+            }
+        }
+        return perTraveler.multiply(BigDecimal.valueOf(order.getParty_size()));
+    }
+
+    private BigDecimal catalogPrice(BigDecimal price) {
+        if (price == null || price.signum() < 0) {
+            throw new InvalidPurchaseException("A selected item has no valid catalog price.");
+        }
+        return price;
     }
 
     private CartItem buildCartItem(CartItem request) {

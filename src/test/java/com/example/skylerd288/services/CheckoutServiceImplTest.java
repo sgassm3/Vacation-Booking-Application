@@ -46,6 +46,7 @@ class CheckoutServiceImplTest {
         customer.setId(1L);
         customer.setFirstName("Alex");
         vacation.setId(2L);
+        vacation.setTravel_price(new BigDecimal("495.00"));
 
         Customer requestedCustomer = new Customer();
         requestedCustomer.setId(1L);
@@ -116,16 +117,37 @@ class CheckoutServiceImplTest {
     @Test
     void includesExcursionFromSelectedVacation() {
         givenExistingCustomerAndVacation();
+        purchase.getCart().setPackage_price(new BigDecimal("1100.5"));
         requestExcursion(3L);
         Excursion excursion = new Excursion();
         excursion.setId(3L);
+        excursion.setExcursion_price(new BigDecimal("55.25"));
         excursion.setVacation(vacation);
         when(excursionRepository.findById(3L)).thenReturn(Optional.of(excursion));
 
         checkoutService.placeOrder(purchase);
 
-        CartItem savedItem = savedOrder().getCartItem().iterator().next();
+        Cart order = savedOrder();
+        assertEquals(new BigDecimal("1100.50"), order.getPackage_price());
+        CartItem savedItem = order.getCartItem().iterator().next();
         assertEquals(Set.of(excursion), savedItem.getExcursions());
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"1.00", "990.01"})
+    void rejectsIncorrectTotals(BigDecimal submittedPrice) {
+        givenExistingCustomerAndVacation();
+        purchase.getCart().setPackage_price(submittedPrice);
+        assertRejected("Package price does not match the current total.");
+    }
+
+    @ParameterizedTest
+    @NullSource
+    @ValueSource(strings = {"-0.01"})
+    void rejectsInvalidCatalogPrices(BigDecimal price) {
+        givenExistingCustomerAndVacation();
+        vacation.setTravel_price(price);
+        assertRejected("A selected item has no valid catalog price.");
     }
 
     @Test
