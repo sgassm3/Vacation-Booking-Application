@@ -1,6 +1,9 @@
-# Vacation Booking API
+# Roamly | Vacation Booking
 
-This Spring Boot backend exposes a vacation catalog and accepts booking requests.
+Roamly pairs an Angular frontend (`roamly-web`) with a Spring Boot backend
+(`roamly-api`) for browsing vacations and booking trips. The project began
+as a WGU course assignment and grew into a full-stack portfolio application.
+The Java entry point is `com.roamly.booking.RoamlyApplication`.
 Spring Data REST serves the catalog as JSON. A separate checkout controller handles
 orders at `POST /api/checkout/purchase`.
 
