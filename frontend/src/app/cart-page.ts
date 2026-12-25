@@ -5,6 +5,7 @@ import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { catchError, map, of } from 'rxjs';
 import { CartService, pricePerTraveler } from './cart.service';
+import { destinations } from './destinations';
 
 interface Customer {
   id: number;
@@ -23,6 +24,7 @@ export class CartPage {
   private router = inject(Router);
   cart = inject(CartService);
   price = pricePerTraveler;
+  places = destinations;
   customers = this.loadCustomers();
   customerId = this.cart.pending?.customerId ?? 0;
   submitting = signal(false);

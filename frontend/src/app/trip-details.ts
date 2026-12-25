@@ -21,10 +21,14 @@ export class TripDetails {
   travelers = this.cart.travelers;
   selected = new Set(this.existing?.excursions.map(item => item.id));
   places = destinations;
-  trip = forkJoin({
-    vacation: this.catalog.vacation(this.id),
-    excursions: this.catalog.excursions(this.id)
-  }).pipe(catchError(() => of('error' as const)));
+  trip = this.load();
+
+  load() {
+    return forkJoin({
+      vacation: this.catalog.vacation(this.id),
+      excursions: this.catalog.excursions(this.id)
+    }).pipe(catchError(() => of('error' as const)));
+  }
 
   toggle(id: number) {
     if (this.selected.has(id)) this.selected.delete(id);

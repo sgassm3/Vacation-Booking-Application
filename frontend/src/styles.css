@@ -1,4 +1,4 @@
-﻿* { box-sizing: border-box; }
+* { box-sizing: border-box; }
 body { max-width: 1290px; width: 92%; margin: auto; background: #fbf9f2; color: #113f3d; font: 16px/1.5 Arial,sans-serif; }
 header, nav, footer, .brand, .heading, .toolbar, form, button, .extra { display:flex; align-items:center; justify-content:space-between; }
 header, footer { padding: 22px 1%; }
@@ -7,7 +7,7 @@ a { color:inherit; text-decoration:none; font-weight:600; font-size:15px; }
 a:hover { text-decoration:underline; }
 .brand { gap:8px; font:bold 34px Georgia,serif; letter-spacing:-2px; }
 .hero { position:relative; background: #fbe3bb url('/tahoe.svg') right center / auto 100% no-repeat; border-radius:26px; }
-.intro { background:linear-gradient(90deg,#fbe3bb 39%,#fbe3bbe8 46%,transparent 65%); padding:clamp(55px,6vw,88px) 6% 115px; border-radius:inherit; }
+.intro { background:linear-gradient(90deg,#fbe3bb 39%,#fbe3bbe8 46%,transparent 65%); padding:clamp(42px,5vw,78px) 6% 100px; border-radius:inherit; }
 small, label { font:bold 11px Arial,sans-serif; text-transform:uppercase; letter-spacing:1.7px; color:#994326; }
 h1,h2,h3 { font:normal 46px/1.1 Georgia,serif; letter-spacing:-.04em; margin:0; }
 h1 { font-size:clamp(52px,6.3vw,93px); margin:10px 0; }
@@ -30,13 +30,13 @@ section { margin:82px 2% 62px; scroll-margin:24px; }
 .toolbar span { font-size:14px; }
 .toolbar select { border:1px solid #c6cfc6; padding:11px; border-radius:10px; font-size:14px; }
 .reset { background:#e3efe6; color:#164f48; font-size:14px; padding:9px 14px; margin-bottom:18px; }
-.grid { display:grid; grid-template-columns:repeat(3,1fr); gap:24px; align-items:start; }
+.grid { display:grid; grid-template-columns:repeat(3,1fr); gap:24px; }
 article { position:relative; background:#fffefa; border:1px solid #e1e1d5; border-radius:19px; overflow:hidden; }
 article img { width:100%; aspect-ratio:2; display:block; object-fit:cover; }
-.save { position:absolute; right:14px; top:14px; border-radius:50%; width:40px; height:40px; justify-content:center; background:#fffefa; font:26px Arial; }
+.save { position:absolute; right:14px; top:14px; border-radius:50%; width:44px; height:44px; justify-content:center; background:#fffefa; box-shadow:0 2px 10px #153f3624; }
 .save[aria-pressed=true] { color:#ba472a; }
 .details { padding:22px; }
-h3 { font-size:34px; }
+h3 { font-size:clamp(27px, 2.5vw, 34px); }
 .heading { margin:5px 0; }
 .heading b { font-size:21px; }
 .details p { min-height:48px; }
@@ -70,7 +70,30 @@ footer { border-top:1px solid #deded5; }
 .primary { display:flex; justify-content:center; width:100%; margin-top:18px; border-radius:12px; padding:14px; background:#0d514d; color:white; font:bold 16px/1.5 Arial,sans-serif; }
 .primary:hover { background:#206761; text-decoration:none; }
 h3 a { font:inherit; }
-@media(max-width:480px) {
-  header:has(nav) { flex-wrap:wrap; gap:10px; }
-  header nav { width:100%; }
+
+section.saved { margin-top: 36px; }
+.saved h1 { font-size: clamp(34px,5vw,54px); }
+.grid article, .details { display: flex; flex-direction: column; }
+.details { flex: 1; }
+.details p { margin-bottom: auto; }
+.picture { display: block; overflow: hidden; }
+.picture:focus-visible { outline-offset: -4px; }
+.save[aria-pressed=true] svg { fill: currentColor; }
+.save:hover { color: #a13d20; }
+.heading { flex-wrap: wrap; }
+.empty { grid-column: 1/-1; padding: 54px 20px; text-align: center; border-radius: 22px; background: #f3eee1; }
+.empty h2 { font-size: 34px; }
+.empty .primary { max-width: 285px; margin: 22px auto 0; }
+[role="alert"] { background: #ffede0; color: #843718; padding: 16px; border-radius: 12px; }
+p[role="status"] { padding: 14px; background: #e5f1ec; border-radius: 12px; }
+select:focus-visible, button:focus-visible { outline-offset: 1px; }
+@media (prefers-reduced-motion: no-preference) {
+  .picture img { transition: transform .35s ease; }
+  .picture:hover img { transform: scale(1.04); }
+  .primary { transition: background-color .2s; }
+}
+@media (max-width: 700px) {
+  .toolbar { flex-wrap: wrap; }
+  .toolbar select { max-width: 100%; padding: 9px; }
+  .details p { min-height: 0; }
 }

@@ -45,6 +45,29 @@ describe('Vacation catalog', () => {
     expect(catalog.results(trips)).toEqual([]);
   });
 
+  it('keeps saved trips accessible from the shared navigation', async () => {
+    const fixture = TestBed.createComponent(App);
+    const http = TestBed.inject(HttpTestingController);
+    const router = TestBed.inject(Router);
+    const page = fixture.nativeElement as HTMLElement;
+    fixture.detectChanges();
+    await router.navigateByUrl('/vacations');
+    fixture.detectChanges();
+    http.expectOne('/api/vacations').flush({ _embedded: { vacations: trips } });
+    fixture.detectChanges();
+    page.querySelector<HTMLButtonElement>('.save')!.click();
+    await router.navigateByUrl('/saved');
+    fixture.detectChanges();
+    http.expectOne('/api/vacations').flush({ _embedded: { vacations: trips } });
+    fixture.detectChanges();
+    expect(page.querySelectorAll('article')).toHaveLength(1);
+    expect(page.querySelector('article')?.textContent).toContain('Sedona');
+    page.querySelector<HTMLButtonElement>('.save')!.click();
+    fixture.detectChanges();
+    expect(page.textContent).toContain('No saved trips yet');
+    http.verify();
+  });
+
   it('opens the catalog and loads excursions on demand', async () => {
     const fixture = TestBed.createComponent(App);
     const http = TestBed.inject(HttpTestingController);

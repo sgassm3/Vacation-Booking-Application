@@ -1,14 +1,11 @@
-﻿<header>
-  <a class="brand" routerLink="/vacations"><img src="mark.svg" width="40" alt="">Roamly</a>
-  <a routerLink="/cart">Cart ({{ cart.items.length }})</a>
-</header>
 <main>
   <a routerLink="/vacations" fragment="destinations">← All destinations</a>
   @let data = trip | async;
   @if (!data) {
     <p role="status">Loading your trip…</p>
   } @else if (data === 'error') {
-    <p role="alert">We couldn’t load this trip. Return to the catalog to try another destination.</p>
+    <p role="alert">We couldn’t load this trip. Check your connection or try another destination.</p>
+    <button class="primary" (click)="trip = load()">Try again</button>
   } @else {
     @let vacation = data.vacation;
     @let place = places[vacation.vacation_title];

@@ -6,8 +6,7 @@ import { CatalogService, Vacation } from './catalog.service';
 import { Excursions } from './excursions';
 
 import { destinations } from './destinations';
-import { RouterLink } from '@angular/router';
-import { CartService } from './cart.service';
+import { ActivatedRoute, RouterLink } from '@angular/router';
 
 @Component({
   selector: 'app-catalog',
@@ -20,8 +19,7 @@ export class Catalog {
   query = '';
   budget = 0;
   sort = '';
-  savedOnly = false;
-  cart = inject(CartService);
+  savedOnly = inject(ActivatedRoute).snapshot.routeConfig?.path === 'saved';
   saved = this.catalog.saved;
   places = destinations;
 

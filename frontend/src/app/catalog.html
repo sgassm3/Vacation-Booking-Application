@@ -1,25 +1,16 @@
-<header id="home">
-  <a class="brand" href="/vacations#home" (click)="reset()"><img src="mark.svg" width="40" alt="">Roamly</a>
-  <nav>
-    <a href="/vacations#destinations" (click)="reset()">Destinations</a>
-    <a href="/vacations#destinations" (click)="reset(true)">♡ Saved ({{ saved.size }})</a>
-    <a routerLink="/bookings">Bookings</a>
-    <a routerLink="/cart">Cart ({{ cart.items.length }})</a>
-  </nav>
-</header>
 <main>
-  <div class="hero">
+  <div class="hero" [hidden]="savedOnly">
     <div class="intro">
       <small>Explore the United States</small>
       <h1>Where to <em>next?</em></h1>
       <p>From desert trails to island sails, find your next escape.</p>
     </div>
-    <form (ngSubmit)="savedOnly = false; list.scrollIntoView()" role="search">
+    <form (ngSubmit)="list.focus(); list.scrollIntoView()" role="search">
       <label>Destination
-        <input type="search" name="search" [(ngModel)]="query" (ngModelChange)="savedOnly = false" placeholder="City, state or keyword">
+        <input type="search" name="search" [(ngModel)]="query" placeholder="City, state or keyword">
       </label>
       <label>Budget per traveler
-        <select name="budget" [(ngModel)]="budget" (ngModelChange)="savedOnly = false">
+        <select name="budget" [(ngModel)]="budget">
           <option [ngValue]="0">Any price</option>
           @for (amount of [400, 500, 600, 700]; track amount) {
             <option [ngValue]="amount">Up to ${{ amount }}</option>
@@ -29,7 +20,7 @@
       <button type="submit"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>Search</button>
     </form>
   </div>
-  <section #list id="destinations" aria-labelledby="list-title">
+  <section #list id="destinations" tabindex="-1" [class.saved]="savedOnly" aria-labelledby="list-title">
     @let trips = vacations | async;
     @if (trips === null) {
       <p role="status">Loading destinations…</p>
@@ -40,7 +31,11 @@
       @let matches = results(trips);
       <div class="toolbar">
         <div>
-          <h2 id="list-title">{{ savedOnly ? 'Saved trips' : 'Destinations' }}</h2>
+          @if (savedOnly) {
+            <h1 id="list-title">Saved trips</h1>
+          } @else {
+            <h2 id="list-title">Destinations</h2>
+          }
           <span aria-live="polite">{{ matches.length }} {{ matches.length === 1 ? 'trip' : 'trips' }} · Prices per traveler</span>
         </div>
         <select aria-label="Sort trips" [(ngModel)]="sort">
@@ -49,17 +44,21 @@
           <option value="high">Price: high to low</option>
         </select>
       </div>
-      @if (query || budget || savedOnly) {
-        <button class="reset" (click)="reset()">Show all destinations ×</button>
+      @if (query || budget) {
+        <button class="reset" (click)="reset()">Clear filters ×</button>
       }
       <div class="grid">
         @for (trip of matches; track trip.id) {
           @let place = places[trip.vacation_title];
           <article>
-            <img [src]="(place?.[1] ?? 'tahoe') + '.svg'" alt="">
+            <a class="picture" [routerLink]="['/vacations', trip.id]" [attr.aria-label]="'Explore ' + trip.vacation_title">
+              <img [src]="(place?.[1] ?? 'tahoe') + '.svg'" alt="">
+            </a>
             <button class="save" [attr.aria-pressed]="saved.has(trip.id)"
               [attr.aria-label]="'Save ' + trip.vacation_title" (click)="toggleSaved(trip.id)">
-              {{ saved.has(trip.id) ? '♥' : '♡' }}
+              <svg width="22" height="22" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" aria-hidden="true">
+                <path d="M12 21 3.5 12C-1 6 7 0 12 6c5-6 13 0 8.5 6Z"/>
+              </svg>
             </button>
             <div class="details">
               <small>{{ place?.[0] ?? 'United States' }}</small>
@@ -73,10 +72,18 @@
             </div>
           </article>
         } @empty {
-          <p role="status">{{ savedOnly ? 'Save a destination using its heart to see it here.' : 'No trips match. Try another destination or budget.' }}</p>
+          <div class="empty" role="status">
+            <img src="mark.svg" width="52" alt="">
+            <h2>{{ savedOnly ? 'No saved trips yet' : 'No matching trips' }}</h2>
+            @if (savedOnly) {
+              <p>Tap the heart on a destination to save it here.</p>
+              <a class="primary" routerLink="/vacations" fragment="destinations">Explore destinations →</a>
+            } @else {
+              <p>Try another destination or a higher budget.</p>
+            }
+          </div>
         }
       </div>
     }
   </section>
 </main>
-<footer>Roamly <a href="/vacations#home">Back to top ↑</a></footer>

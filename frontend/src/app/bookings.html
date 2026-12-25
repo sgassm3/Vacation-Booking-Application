@@ -1,7 +1,3 @@
-﻿<header>
-  <a class="brand" routerLink="/vacations"><img src="mark.svg" width="40" alt="">Roamly</a>
-  <nav><a routerLink="/vacations">Destinations</a><a routerLink="/cart">Cart</a></nav>
-</header>
 <main>
   @let data = page | async;
   @if (!data) {
@@ -13,7 +9,7 @@
   } @else if (tracking) {
     @if (data.order && data.customer) {
       @let order = data.order;
-      <small>{{ order.status === 'ordered' ? '✓ Booking confirmed' : 'Booking details' }}</small>
+      <small class="status">{{ order.status === 'ordered' ? '✓ Booking confirmed' : 'Booking details' }}</small>
       <h1>{{ order.status === 'ordered' ? "You're all set." : (order.status | titlecase) }}</h1>
       <p>{{ data.customer.firstName }} {{ data.customer.lastName }} · {{ order.create_date | date:'mediumDate' }}</p>
       <article>
@@ -63,12 +59,21 @@
     @if (data.customer) {
       @for (order of data.orders; track order.orderTrackingNumber) {
         <article>
-          <div class="total"><small>{{ order.status | titlecase }}</small><b>{{ order.package_price | currency }}</b></div>
+          <div class="total"><small class="status">{{ order.status | titlecase }}</small><b>{{ order.package_price | currency }}</b></div>
           <p>{{ order.create_date | date:'medium' }} · {{ order.party_size }} {{ order.party_size === 1 ? 'traveler' : 'travelers' }}</p>
+          <small>Tracking number</small>
           <code>{{ order.orderTrackingNumber }}</code>
           <a [routerLink]="['/bookings', data.customer.id, order.orderTrackingNumber]">View itinerary →</a>
         </article>
-      } @empty { <p role="status">No bookings for this customer yet.</p> }
+      } @empty {
+        <div class="empty" role="status">
+          <h2>No bookings yet</h2>
+          <p>{{ data.customer.firstName }} has no trips on file.</p>
+          <a routerLink="/vacations" class="primary">Explore destinations →</a>
+        </div>
+      }
+    } @else {
+      <p>Select a sample customer to view their trips and booking details.</p>
     }
   }
 </main>
