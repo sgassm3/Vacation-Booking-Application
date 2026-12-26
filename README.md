@@ -1,5 +1,7 @@
 # Roamly · Vacation booking
 
+**[Try the live Roamly demo](https://roamly-booking-2gbw.onrender.com/)** · The first visit may take about a minute while the server wakes up.
+
 [![CI workflow](https://img.shields.io/badge/GitHub_Actions-Roamly_CI-243746)](.github/workflows/ci.yml)
 [![Local tests](https://img.shields.io/badge/local_tests-51_passed-106454)](#tests-and-continuous-integration)
 ![Java 17](https://img.shields.io/badge/Java-17-b54b29)
