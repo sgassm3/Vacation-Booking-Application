@@ -1,0 +1,14 @@
+services:
+  - type: web
+    name: roamly-booking
+    runtime: docker
+    plan: free
+    branch: main
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /index.html
+    autoDeployTrigger: "off"
+    envVars:
+      - key: SPRING_PROFILES_ACTIVE
+        value: local,demo
+      - key: JAVA_TOOL_OPTIONS
+        value: "-Xmx240m -XX:ActiveProcessorCount=2"

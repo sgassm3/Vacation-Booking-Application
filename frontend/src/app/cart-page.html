@@ -39,7 +39,7 @@
     <article class="checkout">
       <h2>Checkout</h2>
       <div class="row" aria-live="polite">Cart total <b>{{ cart.total | currency }}</b></div>
-      <p>Demo booking · No payment required</p>
+      <p>Demo only. Use a fictional customer. All visitors can see bookings. No payment is taken.</p>
       @let people = customers | async;
       @if (cart.pending) {
         <p role="status">Booking for customer #{{ cart.pending.customerId }} is awaiting confirmation.</p>

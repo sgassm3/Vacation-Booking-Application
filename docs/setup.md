@@ -4,7 +4,9 @@
 
 ## Run with Docker Compose and MySQL
 
-Compose runs the API and database. Angular runs separately on the host.
+Compose runs Spring Boot and MySQL. The API image includes the Angular
+production build. Open [Roamly](http://127.0.0.1:8081) after startup.
+Use a separate Angular development server only for live frontend edits.
 
 Start Docker Desktop in Linux container mode. In PowerShell at the repository
 root, generate a local password once and start both services.

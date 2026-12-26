@@ -9,7 +9,7 @@
 
 Roamly lets travelers compare six US destinations, build a multi-stop trip and review previous bookings. The Spring Boot API recalculates every order from catalog prices. If the browser loses the confirmation, it can retry the same booking and recover the original tracking number.
 
-[Run locally](#run-locally) · [Architecture](#architecture) · [Database design](docs/database.md) · [REST API](docs/api.md) · [Docker setup](docs/setup.md)
+[Run locally](#run-locally) · [Architecture](#architecture) · [Database design](docs/database.md) · [REST API](docs/api.md) · [Docker setup](docs/setup.md) · [Render demo setup](docs/render.md)
 
 ![Roamly's destination search, budget filter and illustrated cards for Sedona, Key West and Lake Tahoe](docs/screenshots/catalog.png)
 

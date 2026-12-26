@@ -3,3 +3,11 @@
 !mvnw
 !pom.xml
 !src/
+!frontend/
+frontend/*
+!frontend/package.json
+!frontend/package-lock.json
+!frontend/angular.json
+!frontend/tsconfig*.json
+!frontend/public/
+!frontend/src/
